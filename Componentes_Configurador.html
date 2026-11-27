@@ -149,10 +149,11 @@ footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;paddin
 [hidden]{display:none!important}
 
 @media (max-width:960px){
-  .layout{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr)}
   aside.preview{position:static;order:-1}
   aside.preview .stage svg{max-width:200px}
-  .summary-grid{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:minmax(0,1fr)}
+  .layout>*,.summary-grid>*{min-width:0}
   .summary-visual svg{max-width:280px}
 }
 @media (max-width:560px){
@@ -185,10 +186,6 @@ footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;paddin
       </svg>
       <div><b>Componentes</b><small>Configurador de postres · prototipo</small></div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Secciones">
-      <button role="tab" id="tab-armar" aria-selected="true" aria-controls="view-armar">Armar postre</button>
-      <button role="tab" id="tab-res" aria-selected="false" aria-controls="view-res">Resultados de validación <span id="tabCount"></span></button>
-    </nav>
   </div>
 </header>
 <div class="proto-band"><div class="wrap">Prototipo académico de innovación · GIO · Grupo 1 · Facultad de Ingeniería, Udelar · Los componentes, formatos y datos son <strong>ilustrativos</strong>, no productos confirmados por la empresa.</div></div>
@@ -216,28 +213,6 @@ footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;paddin
   </div>
 </main>
 
-<!-- ============ VISTA: RESULTADOS ============ -->
-<main id="view-res" role="tabpanel" aria-labelledby="tab-res" hidden>
-  <div class="wrap" style="padding-bottom:48px">
-    <div class="hero">
-      <h1>Resultados de validación</h1>
-      <p>Cada postre registrado queda guardado en este dispositivo. Este panel muestra qué componentes eligen los potenciales clientes, para orientar el catálogo inicial.</p>
-    </div>
-    <div class="kpis" id="kpis"></div>
-    <div class="fams" id="famBars"></div>
-    <div class="panel" style="margin-top:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <h2 style="font-size:22px">Registros</h2>
-        <div class="results-actions">
-          <button class="btn" id="btnCsv" type="button">Exportar CSV</button>
-          <button class="btn ghost" id="btnClear" type="button">Borrar registros</button>
-        </div>
-      </div>
-      <div class="table-scroll" style="margin-top:14px"><table class="order" id="recTable"></table></div>
-      <p class="note" id="storageNote"></p>
-    </div>
-  </div>
-</main>
 
 <footer><div class="wrap">Componentes · Prototipo para validar con clientes gastronómicos. Precios, vida útil y formatos son valores orientativos a contrastar con la empresa.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -307,8 +282,9 @@ const S = {step:0, est:"", estName:"", base:"", relleno:[], term:[], pres:"", no
 const LS_KEY = "cakes-componentes-registros-v1";
 let memRecords = [];
 let storageOK = true;
-function loadRecords(){try{const r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):[]}catch(e){storageOK=false;return memRecords}}
-function saveRecords(arr){memRecords=arr;try{localStorage.setItem(LS_KEY,JSON.stringify(arr))}catch(e){storageOK=false}}
+try{localStorage.removeItem(LS_KEY)}catch(e){}
+function loadRecords(){return memRecords}
+function saveRecords(arr){memRecords=arr}
 
 /* ================= ICONOS ================= */
 const I = {
@@ -579,7 +555,7 @@ function saveCurrent(){
   saveRecords(recs);
   const r=recs[recs.length-1],nm=id=>id?byId[id].name:"";
   enviarPiloto({tipo_registro:"postre",fecha:r.fecha,tipo_establecimiento:r.tipo,establecimiento:r.establecimiento,postre:r.postre,presentacion:presById[r.presentacion].name,base:nm(r.base),relleno_1:nm(r.rellenos[0]),relleno_2:nm(r.rellenos[1]),terminacion_1:nm(r.terminaciones[0]),terminacion_2:nm(r.terminaciones[1]),interes_1a5:r.interes,comentario:r.comentario});
-  toast("Elección registrada ("+recs.length+" en total)");
+  toast("Elección registrada. ¡Gracias!");
   setTimeout(resetState,900);
 }
 let toastT;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2400)}
@@ -591,7 +567,7 @@ function showTab(which){
   $("#tab-armar").setAttribute("aria-selected",!res);$("#tab-res").setAttribute("aria-selected",res);
   if(res)renderResults();window.scrollTo(0,0);
 }
-function updateTabCount(){const n=loadRecords().length;$("#tabCount").textContent=n?`(${n})`:""}
+function updateTabCount(){}
 function renderResults(){
   const recs=loadRecords();updateTabCount();
   const count={};C.forEach(c=>count[c.id]=0);
