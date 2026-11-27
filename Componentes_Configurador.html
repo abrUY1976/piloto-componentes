@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Componentes · Configurador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF6EE; --surface:#FFFFFF; --surface-2:#F4ECDF; --ink:#2E2019; --ink-2:#6A5649; --line:#E6D9C6;
+  --accent:#9E2F45; --accent-ink:#FFFFFF; --accent-soft:#F6E3E6; --caramel:#B9772F; --ok:#2F6B4F;
+  --radius:14px; --shadow:0 1px 2px rgba(46,32,25,.06),0 6px 20px rgba(46,32,25,.06);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--serif);font-weight:650;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* Header */
+header.top{background:var(--ink);color:#F7EFE3}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:40px;height:40px;flex:none}
+.brand b{font-family:var(--serif);font-size:22px;letter-spacing:.2px;display:block;line-height:1.1}
+.brand small{display:block;color:#D9C8B4;font-size:12.5px}
+nav.tabs{display:flex;gap:6px;background:rgba(255,255,255,.08);padding:4px;border-radius:999px}
+nav.tabs button{border:0;background:transparent;color:#F1E5D6;padding:9px 16px;border-radius:999px;font-weight:500;min-height:40px}
+nav.tabs button[aria-selected="true"]{background:#F7EFE3;color:var(--ink)}
+.proto-band{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.proto-band .wrap{padding-top:8px;padding-bottom:8px}
+
+/* Hero */
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(28px,4vw,42px)}
+.hero p{max-width:760px;color:var(--ink-2);margin:10px 0 0}
+
+/* Stepper */
+.stepper{display:flex;gap:6px;list-style:none;padding:0;margin:22px 0 18px;overflow-x:auto;scrollbar-width:thin}
+.stepper li{flex:1 0 auto}
+.stepper button{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px 8px 8px;font-size:14px;color:var(--ink-2);min-height:44px;white-space:nowrap}
+.stepper .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-weight:600;font-size:13px;color:var(--ink)}
+.stepper button[aria-current="step"]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.stepper button[aria-current="step"] .n{background:var(--ink);color:#fff}
+.stepper button.done .n{background:var(--ok);color:#fff}
+.stepper button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Layout */
+.layout.full{grid-template-columns:1fr}
+.layout.full aside.preview{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start;padding-bottom:48px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.panel h2{font-size:26px}
+.panel .lead{color:var(--ink-2);margin:6px 0 18px}
+.rule{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);display:inline-block;padding:3px 10px;border-radius:999px;margin-bottom:14px}
+
+/* Option cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.opt{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s,box-shadow .15s}
+.opt:hover{border-color:#CDB89C;transform:translateY(-1px)}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.opt .swatch{height:78px;display:block}
+.opt .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.opt .name{font-weight:600;font-size:15.5px;line-height:1.25}
+.opt .desc{font-size:13.5px;color:var(--ink-2)}
+.opt .meta{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-2);display:grid;gap:3px}
+.opt .meta span{display:flex;gap:6px;align-items:flex-start}
+.opt .meta svg{flex:none;margin-top:2px}
+.opt .check{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:none;place-items:center}
+.opt[aria-pressed="true"] .check{display:grid}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--caramel)}
+.opt.disabled-ish{opacity:.5}
+
+/* Simple choice chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 16px;min-height:48px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:180px;flex:1 1 180px}
+.chip small{color:var(--ink-2);font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+label.fl{display:block;font-weight:600;font-size:14px;margin:18px 0 6px}
+.input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;min-height:46px}
+.input:focus{border-color:var(--ink);outline:none}
+textarea.input{min-height:84px;resize:vertical}
+.hint{font-size:13px;color:var(--ink-2);margin-top:4px}
+
+.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.btn{border:1.5px solid var(--ink);background:var(--surface);border-radius:999px;padding:10px 20px;min-height:46px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:var(--line)}
+
+/* Preview */
+aside.preview{position:sticky;top:16px}
+aside.preview h3{font-size:19px}
+.prev-name{font-family:var(--serif);font-size:22px;margin:2px 0 0;min-height:1.2em}
+.prev-sub{color:var(--ink-2);font-size:13px}
+.stage{background:radial-gradient(circle at 50% 35%,#FFFFFF 0,#F4ECDF 75%);border-radius:12px;margin:14px 0;display:grid;place-items:center;padding:10px}
+.stage svg{width:100%;max-width:300px;height:auto}
+.sel-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px}
+.sel-list li{display:flex;gap:10px;align-items:center}
+.dot{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.12)}
+.sel-list .fam{color:var(--ink-2);font-size:12px;display:block}
+.empty{color:var(--ink-2);font-size:14px;font-style:italic}
+
+/* Summary */
+.summary-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.summary-visual{background:radial-gradient(circle at 50% 35%,#FFFFFF 0,#F4ECDF 75%);border-radius:12px;padding:14px;text-align:center}
+.summary-visual svg{width:100%;height:auto}
+table.order{width:100%;border-collapse:collapse;font-size:14px}
+table.order th,table.order td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.order th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-2);font-weight:600}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.ph{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--surface-2);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.note{font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.sugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.sug{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.sug.main{background:var(--accent-soft);border-color:#E8C3CA}
+.sug h4{margin:0 0 6px;font-size:15px}
+.sug ol{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}
+.sug p{margin:0;font-size:13.5px;color:var(--ink-2)}
+section.block{margin-top:26px}
+section.block>h3{font-size:20px;margin-bottom:4px}
+.validate{border:1.5px dashed var(--caramel);border-radius:12px;padding:18px;background:#FFFBF4}
+.rating{display:flex;gap:8px;flex-wrap:wrap}
+.rating button{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600}
+.rating button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Results */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi .v{font-family:var(--serif);font-size:32px;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--ink-2)}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.bars{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;align-items:center;font-size:14px}
+.bar{grid-column:1/-1;height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--ink)}
+.bars .c{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.results-actions{display:flex;gap:10px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;padding:18px 0 28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  aside.preview{position:static;order:-1}
+  aside.preview .stage svg{max-width:200px}
+  .summary-grid{grid-template-columns:1fr}
+  .summary-visual svg{max-width:280px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .panel{padding:18px}
+  .grid{grid-template-columns:1fr}
+  .stepper .lbl{display:none}
+  .stepper button{padding:8px;justify-content:center}
+  nav.tabs{width:100%}
+  nav.tabs button{flex:1}
+  .actions .btn{flex:1;justify-content:center}
+}
+@media print{
+  header.top,.proto-band,.stepper,aside.preview,.actions,.validate,nav,.hero,footer{display:none!important}
+  body{background:#fff}
+  .panel{box-shadow:none;border:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="6" y="24" width="28" height="8" rx="2" fill="#E9C98A"/>
+        <rect x="6" y="16" width="28" height="8" rx="2" fill="#D7A464"/>
+        <rect x="6" y="8" width="28" height="8" rx="2" fill="#9E2F45"/>
+        <circle cx="20" cy="6" r="3" fill="#F7EFE3"/>
+      </svg>
+      <div><b>Componentes</b><small>Configurador de postres · prototipo</small></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-armar" aria-selected="true" aria-controls="view-armar">Armar postre</button>
+      <button role="tab" id="tab-res" aria-selected="false" aria-controls="view-res">Resultados de validación <span id="tabCount"></span></button>
+    </nav>
+  </div>
+</header>
+<div class="proto-band"><div class="wrap">Prototipo académico de innovación · GIO · Grupo 1 · Facultad de Ingeniería, Udelar · Los componentes, formatos y datos son <strong>ilustrativos</strong>, no productos confirmados por la empresa.</div></div>
+
+<!-- ============ VISTA: ARMAR ============ -->
+<main id="view-armar" role="tabpanel" aria-labelledby="tab-armar">
+  <div class="wrap">
+    <div class="hero">
+      <h1>Creá tu postre a partir de componentes</h1>
+      <p>Elegí una base, uno o dos rellenos y las terminaciones. Con los mismos componentes estandarizados, cada establecimiento puede armar un postre con identidad propia.</p>
+    </div>
+
+    <ol class="stepper" id="stepper" aria-label="Pasos"></ol>
+
+    <div class="layout" id="layout">
+      <div class="panel" id="stepPanel" aria-live="polite"></div>
+      <aside class="preview panel" aria-label="Vista previa del postre">
+        <h3>Tu postre</h3>
+        <p class="prev-name" id="prevName"></p>
+        <p class="prev-sub" id="prevSub"></p>
+        <div class="stage" id="prevStage"></div>
+        <ul class="sel-list" id="prevList"></ul>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- ============ VISTA: RESULTADOS ============ -->
+<main id="view-res" role="tabpanel" aria-labelledby="tab-res" hidden>
+  <div class="wrap" style="padding-bottom:48px">
+    <div class="hero">
+      <h1>Resultados de validación</h1>
+      <p>Cada postre registrado queda guardado en este dispositivo. Este panel muestra qué componentes eligen los potenciales clientes, para orientar el catálogo inicial.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="fams" id="famBars"></div>
+    <div class="panel" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 style="font-size:22px">Registros</h2>
+        <div class="results-actions">
+          <button class="btn" id="btnCsv" type="button">Exportar CSV</button>
+          <button class="btn ghost" id="btnClear" type="button">Borrar registros</button>
+        </div>
+      </div>
+      <div class="table-scroll" style="margin-top:14px"><table class="order" id="recTable"></table></div>
+      <p class="note" id="storageNote"></p>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">Componentes · Prototipo para validar con clientes gastronómicos. Precios, vida útil y formatos son valores orientativos a contrastar con la empresa.</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+
+/* ===== Envío a la base de datos del piloto (Google Sheets) ===== */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbw0Q-268w9sXbHzFksUuJvXg260wnT-xRz1xOV1G8UjfArqv3ZsjLjmzPJ3F0IaWanAkQ/exec";
+function enviarPiloto(datos){
+  if(!ENDPOINT.startsWith("https://"))return;
+  try{fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos)}).catch(()=>{})}catch(e){}
+}
+/* ================= DATOS ================= */
+const FAMS = {
+  base:{label:"Bases", single:"Base"},
+  relleno:{label:"Rellenos y cremas", single:"Relleno"},
+  term:{label:"Salsas y terminaciones", single:"Terminación"}
+};
+// kind: sponge | dense | pastry | crumb | mousse | cream | sauce | crunch | meringue
+const C = [
+  // BASES
+  {id:"biz-vai", fam:"base", name:"Bizcochuelo de vainilla", desc:"Bizcochuelo esponjoso, neutro, para capas y porciones.", formato:"Plancha 40×60 cm o disco Ø26 cm", cons:"Congelado (−18 °C)", vida:"90 días congelado · 3 días descongelado", color:"#EBCB8B", kind:"sponge", tag:"Dossier"},
+  {id:"biz-cho", fam:"base", name:"Bizcochuelo de chocolate", desc:"Bizcochuelo húmedo de cacao, combina con cremas y frutas.", formato:"Plancha 40×60 cm o disco Ø26 cm", cons:"Congelado (−18 °C)", vida:"90 días congelado · 3 días descongelado", color:"#6E4532", kind:"sponge", tag:"Marca"},
+  {id:"brownie", fam:"base", name:"Brownie", desc:"Brownie denso de chocolate, precortado en porciones.", formato:"Plancha 40×60 cm precortada (24 porciones)", cons:"Refrigerado (0–4 °C)", vida:"10 días refrigerado", color:"#4B2E22", kind:"dense", tag:"Marca"},
+  {id:"quebrada", fam:"base", name:"Masa quebrada dulce", desc:"Masa quebrada precocida, para tartas y tarteletas.", formato:"Discos Ø26 cm o tarteletas Ø8 cm (caja ×24)", cons:"Ambiente seco", vida:"30 días en envase cerrado", color:"#D9AD69", kind:"pastry", tag:"Marca"},
+  {id:"crocante", fam:"base", name:"Base crocante de galleta", desc:"Galleta molida con manteca, lista para moldear en vasitos o aros.", formato:"Bolsa 1 kg", cons:"Ambiente seco", vida:"45 días en envase cerrado", color:"#B88652", kind:"crumb", tag:"Dossier"},
+  // RELLENOS
+  {id:"mousse-cho", fam:"relleno", name:"Mousse de chocolate", desc:"Mousse aireada de chocolate semiamargo.", formato:"Manga dosificadora 1 kg", cons:"Refrigerado (0–4 °C) o congelado", vida:"5 días refrigerado · 60 días congelado", color:"#5C3627", kind:"mousse", tag:"Marca"},
+  {id:"mousse-fru", fam:"relleno", name:"Mousse de frutilla", desc:"Mousse frutal y liviana, de color rosado.", formato:"Manga dosificadora 1 kg", cons:"Refrigerado (0–4 °C) o congelado", vida:"5 días refrigerado · 60 días congelado", color:"#EDA5AC", kind:"mousse", tag:"Marca"},
+  {id:"mousse-ddl", fam:"relleno", name:"Mousse de dulce de leche", desc:"Mousse suave con sabor a dulce de leche.", formato:"Manga dosificadora 1 kg", cons:"Refrigerado (0–4 °C) o congelado", vida:"5 días refrigerado · 60 días congelado", color:"#D6A465", kind:"mousse", tag:"Marca"},
+  {id:"ddl", fam:"relleno", name:"Dulce de leche repostero", desc:"Dulce de leche firme, apto para rellenar y armar tortas.", formato:"Balde 3 kg o manga 1 kg", cons:"Ambiente cerrado · refrigerado abierto", vida:"120 días cerrado · 15 días abierto", color:"#A8692F", kind:"cream", tag:"Dossier"},
+  {id:"ganache", fam:"relleno", name:"Crema de chocolate", desc:"Ganache cremosa para rellenar, cubrir o decorar con manga.", formato:"Pote 1 kg", cons:"Refrigerado (0–4 °C)", vida:"15 días refrigerado", color:"#3F251B", kind:"cream", tag:"Dossier"},
+  // TERMINACIONES
+  {id:"salsa-cho", fam:"term", name:"Salsa de chocolate", desc:"Salsa fluida para napar o decorar el plato.", formato:"Botella dosificadora 1 kg", cons:"Ambiente cerrado · refrigerado abierto", vida:"90 días cerrado · 20 días abierto", color:"#3A2117", kind:"sauce", tag:"Dossier"},
+  {id:"coulis-fr", fam:"term", name:"Coulis de frutos rojos", desc:"Salsa ácida de frutos rojos, aporta color y contraste.", formato:"Botella dosificadora 1 kg", cons:"Refrigerado (0–4 °C)", vida:"30 días cerrado · 7 días abierto", color:"#A3263B", kind:"sauce", tag:"Dossier"},
+  {id:"coulis-butia", fam:"term", name:"Coulis de butiá", desc:"Complemento regional: salsa frutal de butiá.", formato:"Botella dosificadora 500 g", cons:"Refrigerado (0–4 °C)", vida:"30 días cerrado · 7 días abierto", color:"#E0A137", kind:"sauce", tag:"Regional"},
+  {id:"crocante-nuez", fam:"term", name:"Crocante de nuez", desc:"Praliné de nuez en trozos para dar textura.", formato:"Bolsa 500 g", cons:"Ambiente seco", vida:"60 días en envase cerrado", color:"#9A6A3E", kind:"crunch", tag:"Dossier"},
+  {id:"merengue", fam:"term", name:"Merengue seco en trozos", desc:"Merengue crocante, estilo chajá, para terminar y decorar.", formato:"Caja 500 g", cons:"Ambiente seco", vida:"60 días en envase cerrado", color:"#F6EEE2", kind:"meringue", tag:"Variante"}
+];
+const byId = Object.fromEntries(C.map(c=>[c.id,c]));
+
+const PRES = [
+  {id:"vasito", name:"Vasito / postre en vaso", hint:"Capas visibles, porción individual", shape:"glass",
+   steps:(b,r,t)=>[`Moldear ${low(b)} en el fondo del vaso (aprox. 1/4 de la altura).`, `Dosificar ${r.map(low).join(" y luego ")} con manga, en capas parejas.`, t.length?`Terminar con ${t.map(low).join(" y ")} al momento de servir.`:"Servir frío; opcional: decoración propia del local."]},
+  {id:"porcion", name:"Porción de carta", hint:"Postre emplatado para el menú", shape:"slice",
+   steps:(b,r,t)=>[`Cortar ${low(b)} en rectángulos o con aro.`, `Montar ${r.map(low).join(" y ")} sobre la base; refrigerar para firmar.`, t.length?`Emplatar y decorar con ${t.map(low).join(" y ")}.`:"Emplatar con un elemento propio (helado, fruta)."]},
+  {id:"torta", name:"Torta entera", hint:"Para vender por porción o encargue", shape:"cake",
+   steps:(b,r,t)=>[`Usar 2–3 discos de ${low(b)} como capas.`, `Rellenar entre capas con ${r.map(low).join(" y ")}.`, t.length?`Cubrir o decorar la superficie con ${t.map(low).join(" y ")}.`:"Cubrir con la terminación propia del local."]},
+  {id:"individual", name:"Tarteleta / individual", hint:"Formato chico para café o mostrador", shape:"tart",
+   steps:(b,r,t)=>[`Usar ${low(b)} como fondo en molde individual.`, `Rellenar con ${r.map(low).join(" y ")} hasta el borde.`, t.length?`Terminar con ${t.map(low).join(" y ")}.`:"Terminar con fruta fresca o un toque del local."]}
+];
+const presById = Object.fromEntries(PRES.map(p=>[p.id,p]));
+const EST = ["Restaurante","Cafetería","Hotel","Catering / eventos","Otro"];
+function low(id){const n=(byId[id]||{}).name||id;return n.charAt(0).toLowerCase()+n.slice(1)}
+
+const STEPS = [
+  {key:"est", label:"Establecimiento"},
+  {key:"base", label:"Base"},
+  {key:"relleno", label:"Rellenos"},
+  {key:"term", label:"Terminaciones"},
+  {key:"pres", label:"Presentación"},
+  {key:"res", label:"Resumen"}
+];
+
+/* ================= ESTADO ================= */
+const S = {step:0, est:"", estName:"", base:"", relleno:[], term:[], pres:"", nombre:"", interes:0, comentario:""};
+const LS_KEY = "cakes-componentes-registros-v1";
+let memRecords = [];
+let storageOK = true;
+function loadRecords(){try{const r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):[]}catch(e){storageOK=false;return memRecords}}
+function saveRecords(arr){memRecords=arr;try{localStorage.setItem(LS_KEY,JSON.stringify(arr))}catch(e){storageOK=false}}
+
+/* ================= ICONOS ================= */
+const I = {
+  box:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  temp:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V4a2 2 0 1 0-4 0v10.76a4 4 0 1 0 4 0z"/></svg>',
+  clock:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+};
+
+/* ================= DIBUJO SVG ================= */
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=(n>>8&255)+amt,b=(n&255)+amt;r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));return"#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function rnd(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+
+function swatchSVG(c){
+  // pequeña muestra de textura para la tarjeta
+  const col=c.color, d=shade(col,-30), l=shade(col,25), r=rnd(c.id.length*97+c.name.length);
+  let inner=`<rect width="240" height="78" fill="${col}"/>`;
+  if(c.kind==="sponge"){for(let i=0;i<40;i++)inner+=`<circle cx="${r()*240}" cy="${r()*78}" r="${1+r()*2.5}" fill="${d}" opacity=".35"/>`}
+  if(c.kind==="dense"){inner+=`<rect width="240" height="10" fill="${shade(col,-15)}"/>`;for(let i=0;i<14;i++)inner+=`<rect x="${r()*240}" y="${10+r()*60}" width="${6+r()*8}" height="${4+r()*5}" rx="2" fill="${d}" opacity=".5"/>`}
+  if(c.kind==="pastry"){for(let i=0;i<6;i++)inner+=`<path d="M0 ${12+i*12} Q 60 ${8+i*12} 120 ${12+i*12} T 240 ${12+i*12}" stroke="${l}" stroke-width="2" fill="none" opacity=".6"/>`}
+  if(c.kind==="crumb"||c.kind==="crunch"){for(let i=0;i<60;i++)inner+=`<circle cx="${r()*240}" cy="${r()*78}" r="${1.5+r()*3.5}" fill="${r()>.5?d:l}" opacity=".7"/>`}
+  if(c.kind==="mousse"){for(let i=0;i<4;i++)inner+=`<path d="M0 ${18+i*16} C 50 ${10+i*16}, 80 ${26+i*16}, 130 ${18+i*16} S 210 ${10+i*16}, 240 ${18+i*16}" stroke="${l}" stroke-width="3" fill="none" opacity=".5"/>`}
+  if(c.kind==="cream"){inner+=`<path d="M0 40 C 40 20, 80 60, 120 40 S 200 20, 240 40" stroke="${l}" stroke-width="6" fill="none" opacity=".45"/>`}
+  if(c.kind==="sauce"){inner=`<rect width="240" height="78" fill="#FBF6EE"/><path d="M0 30 C 30 10, 60 50, 100 28 S 170 8, 240 34 L240 78 L0 78Z" fill="${col}"/><path d="M20 28 C 50 14, 80 44, 110 26" stroke="${l}" stroke-width="3" fill="none" opacity=".5"/>`}
+  if(c.kind==="meringue"){inner=`<rect width="240" height="78" fill="#E9DCC6"/>`;for(let i=0;i<9;i++){const x=12+i*27,y=30+r()*25;inner+=`<path d="M${x-12} ${y+12} Q ${x} ${y-22} ${x+12} ${y+12} Z" fill="${col}" stroke="#D8C7AA"/>`}}
+  return `<svg class="swatch" viewBox="0 0 240 78" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
+}
+
+// Dibuja el postre por capas según presentación
+function dessertSVG(opts){
+  const {base,relleno,term,pres,big}=opts;
+  const shape=(presById[pres]||{shape:"glass"}).shape;
+  const W=300,H=320;
+  const layers=[];
+  if(base)layers.push({c:byId[base],h:shape==="tart"?34:(shape==="cake"?0:52)});
+  relleno.forEach(id=>layers.push({c:byId[id],h:shape==="tart"?40:62}));
+  const sauces=term.filter(id=>byId[id].kind==="sauce").map(id=>byId[id]);
+  const toppers=term.filter(id=>byId[id].kind!=="sauce").map(id=>byId[id]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración del postre armado">`;
+  s+=`<defs><clipPath id="glassClip${big?"B":""}"><path d="M70 60 L230 60 L214 286 Q 212 296 202 296 L98 296 Q 88 296 86 286 Z"/></clipPath></defs>`;
+  // plato
+  s+=`<ellipse cx="150" cy="302" rx="${shape==="glass"?92:128}" ry="12" fill="#E3D5C0"/>`;
+  if(!base&&!relleno.length&&!term.length){
+    s+= shape==="glass"
+      ? `<path d="M70 60 L230 60 L214 286 Q 212 296 202 296 L98 296 Q 88 296 86 286 Z" fill="none" stroke="#CDBBA2" stroke-width="2" stroke-dasharray="6 6"/>`
+      : `<rect x="60" y="150" width="180" height="140" rx="10" fill="none" stroke="#CDBBA2" stroke-width="2" stroke-dasharray="6 6"/>`;
+    s+=`<text x="150" y="210" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" fill="#8A7464">Elegí componentes</text></svg>`;
+    return s;
+  }
+  const R=rnd(7);
+  function texture(c,x,y,w,h){
+    let t="";const d=shade(c.color,-28),l=shade(c.color,28);
+    if(c.kind==="sponge")for(let i=0;i<Math.floor(w*h/260);i++)t+=`<circle cx="${x+R()*w}" cy="${y+R()*h}" r="${1+R()*2}" fill="${d}" opacity=".35"/>`;
+    if(c.kind==="dense"){t+=`<rect x="${x}" y="${y}" width="${w}" height="6" fill="${shade(c.color,-12)}"/>`;for(let i=0;i<Math.floor(w/14);i++)t+=`<rect x="${x+R()*(w-8)}" y="${y+8+R()*(h-14)}" width="7" height="5" rx="2" fill="${d}" opacity=".55"/>`}
+    if(c.kind==="pastry")t+=`<path d="M${x} ${y+h*.5} Q ${x+w*.25} ${y+h*.35} ${x+w*.5} ${y+h*.5} T ${x+w} ${y+h*.5}" stroke="${l}" stroke-width="2" fill="none" opacity=".6"/>`;
+    if(c.kind==="crumb")for(let i=0;i<Math.floor(w*h/90);i++)t+=`<circle cx="${x+R()*w}" cy="${y+R()*h}" r="${1.2+R()*2.6}" fill="${R()>.5?d:l}" opacity=".65"/>`;
+    if(c.kind==="mousse")for(let i=1;i<3;i++)t+=`<path d="M${x} ${y+h*i/3} C ${x+w*.3} ${y+h*i/3-6}, ${x+w*.6} ${y+h*i/3+6}, ${x+w} ${y+h*i/3}" stroke="${l}" stroke-width="2.5" fill="none" opacity=".45"/>`;
+    if(c.kind==="cream")t+=`<path d="M${x} ${y+h*.5} C ${x+w*.3} ${y+h*.2}, ${x+w*.6} ${y+h*.8}, ${x+w} ${y+h*.5}" stroke="${l}" stroke-width="4" fill="none" opacity=".4"/>`;
+    return t;
+  }
+  function toppings(xc,ytop,span){
+    let t="";
+    toppers.forEach((c,k)=>{
+      if(c.kind==="crunch")for(let i=0;i<22;i++){const x=xc-span/2+R()*span;t+=`<path d="M${x} ${ytop-2-R()*6} l5 -3 l4 4 l-3 5 l-6 -1Z" fill="${R()>.5?c.color:shade(c.color,25)}"/>`}
+      if(c.kind==="meringue")for(let i=0;i<5;i++){const x=xc-span/2+span*(i+.5)/5+(k?8:0),y=ytop-2;t+=`<path d="M${x-11} ${y} Q ${x} ${y-30} ${x+11} ${y} Z" fill="${c.color}" stroke="#D3C0A0" stroke-width="1.2"/>`}
+    });
+    return t;
+  }
+  function saucesOn(x,ytop,w,drip){
+    let t="";
+    sauces.forEach((c,k)=>{
+      const y=ytop+k*3;
+      t+=`<path d="M${x} ${y} C ${x+w*.2} ${y-6}, ${x+w*.4} ${y+4}, ${x+w*.5} ${y-2} S ${x+w*.8} ${y-6}, ${x+w} ${y} L ${x+w} ${y+10} L ${x} ${y+10} Z" fill="${c.color}"/>`;
+      if(drip)[.18,.42,.7,.88].forEach((p,i)=>{const dx=x+w*p,dh=14+((i*7+k*5)%18);t+=`<path d="M${dx-5} ${y+8} L${dx-5} ${y+8+dh} Q ${dx} ${y+16+dh} ${dx+5} ${y+8+dh} L${dx+5} ${y+8}Z" fill="${c.color}"/>`});
+    });
+    return t;
+  }
+
+  if(shape==="glass"){
+    let y=294;let g=`<g clip-path="url(#glassClip${big?"B":""})">`;
+    const scale=Math.min(1,226/Math.max(1,layers.reduce((a,b)=>a+b.h,0)));
+    layers.forEach(L=>{const h=L.h*scale;y-=h;g+=`<rect x="60" y="${y}" width="180" height="${h+1}" fill="${L.c.color}"/>`+texture(L.c,60,y,180,h)});
+    g+=saucesOn(60,y-4,180,false);
+    g+=`</g>`;
+    s+=g+toppings(150,y-4,120);
+    s+=`<path d="M70 60 L230 60 L214 286 Q 212 296 202 296 L98 296 Q 88 296 86 286 Z" fill="none" stroke="#B9A88F" stroke-width="2.5"/>`;
+    s+=`<path d="M84 80 L98 270" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;
+  } else if(shape==="tart"){
+    // tarteleta: base como cáscara
+    const x=70,w=160,bottom=290;
+    let fillH=layers.slice(base?1:0).reduce((a,b)=>a+b.h,0);fillH=Math.min(fillH,140);
+    const topY=bottom-24-fillH;
+    let y=bottom-14;
+    layers.slice(base?1:0).forEach(L=>{const h=Math.min(L.h,140/Math.max(1,layers.length-(base?1:0)));y-=h;s+=`<rect x="${x+10}" y="${y}" width="${w-20}" height="${h+1}" fill="${L.c.color}"/>`+texture(L.c,x+10,y,w-20,h)});
+    if(base){const b=byId[base];s+=`<path d="M${x} ${Math.min(y,bottom-40)} L${x+10} ${bottom} L${x+w-10} ${bottom} L${x+w} ${Math.min(y,bottom-40)} L${x+w-10} ${Math.min(y,bottom-40)} L${x+w-16} ${bottom-12} L${x+16} ${bottom-12} L${x+10} ${Math.min(y,bottom-40)} Z" fill="${b.color}" stroke="${shade(b.color,-25)}" stroke-width="1.5"/>`}
+    s+=saucesOn(x+10,y-2,w-20,true)+toppings(150,y-2,120);
+  } else {
+    // porción / torta: bloque rectangular
+    const wide=shape==="cake";const x=wide?40:70,w=wide?220:160;
+    let L2=layers.slice();
+    if(wide&&base){L2=[];const b=byId[base];const rs=relleno.length?relleno:[null];L2.push({c:b,h:34});rs.forEach(id=>{if(id)L2.push({c:byId[id],h:26});L2.push({c:b,h:34});});}
+    const total=L2.reduce((a,b)=>a+b.h,0);const scale=Math.min(1,236/Math.max(1,total));
+    let y=294;
+    L2.forEach(L=>{const h=L.h*scale;y-=h;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h+.6}" fill="${L.c.color}"/>`+texture(L.c,x,y,w,h)});
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${294-y}" fill="none" stroke="rgba(0,0,0,.12)" rx="3"/>`;
+    s+=saucesOn(x,y-2,w,true)+toppings(x+w/2,y-2,w-30);
+    if(!wide&&sauces.length)s+=`<path d="M200 300 C 230 292, 250 304, 266 298" stroke="${sauces[0].color}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  }
+  s+=`</svg>`;
+  return s;
+}
+
+/* ================= RENDER ================= */
+const $=sel=>document.querySelector(sel);
+function canGo(i){
+  if(i<=0)return true;
+  if(i>=1&&!S.est)return false;
+  if(i>=2&&!S.base)return false;
+  if(i>=3&&!S.relleno.length)return false;
+  if(i>=5&&!S.pres)return false;
+  return true;
+}
+function renderStepper(){
+  $("#stepper").innerHTML=STEPS.map((st,i)=>`<li><button type="button" data-go="${i}" ${i===S.step?'aria-current="step"':''} class="${i<S.step&&canGo(i+1)?'done':''}" ${canGo(i)?'':'disabled'}><span class="n">${i<S.step&&canGo(i+1)?I.check:i+1}</span><span class="lbl">${st.label}</span></button></li>`).join("");
+}
+function optCard(c,selected){
+  return `<button type="button" class="opt" data-pick="${c.id}" aria-pressed="${selected}">
+    ${swatchSVG(c)}<span class="check">${I.check}</span>
+    <span class="body"><span class="tag">${c.tag==="Marca"?"Línea de la empresa":c.tag==="Regional"?"Complemento regional":c.tag==="Variante"?"Variante":"Del dossier"}</span>
+    <span class="name">${c.name}</span><span class="desc">${c.desc}</span>
+    <span class="meta"><span>${I.box}${c.formato}</span><span>${I.temp}${c.cons}</span><span>${I.clock}${c.vida}*</span></span></span></button>`;
+}
+function renderPanel(){
+  const p=$("#stepPanel");const st=STEPS[S.step].key;let h="";
+  if(st==="est"){
+    h=`<h2>¿Para qué tipo de establecimiento?</h2><p class="lead">Nos ayuda a entender qué segmento elige cada combinación.</p>
+    <div class="chips">${EST.map(e=>`<button type="button" class="chip" data-est="${e}" aria-pressed="${S.est===e}"><strong>${e}</strong></button>`).join("")}</div>
+    <label class="fl" for="estName">Nombre del establecimiento <span style="font-weight:400;color:var(--ink-2)">(opcional)</span></label>
+    <input class="input" id="estName" value="${esc(S.estName)}" placeholder="Ej.: Café del Puerto">`;
+  }
+  if(st==="base"||st==="relleno"||st==="term"){
+    const list=C.filter(c=>c.fam===st);
+    const sel=st==="base"?[S.base]:S[st];
+    const rule=st==="base"?"Elegí 1 base":st==="relleno"?"Elegí 1 o 2 rellenos":"Opcional · hasta 2 terminaciones";
+    const lead=st==="base"?"La base da estructura al postre. Todas llegan listas para cortar, moldear o rellenar.":st==="relleno"?"Rellenos listos para dosificar: el establecimiento solo arma.":"Salsas y complementos para personalizar la presentación final.";
+    h=`<h2>${FAMS[st].label}</h2><p class="lead">${lead}</p><span class="rule">${rule}</span>
+    <div class="grid">${list.map(c=>optCard(c,sel.includes(c.id))).join("")}</div>
+    <p class="note">* Vida útil y formatos orientativos para el prototipo; deben validarse con la empresa.</p>`;
+  }
+  if(st==="pres"){
+    h=`<h2>Presentación y nombre</h2><p class="lead">Los mismos componentes pueden terminar en formatos distintos. ¿Cómo lo serviría?</p>
+    <div class="chips">${PRES.map(x=>`<button type="button" class="chip" data-pres="${x.id}" aria-pressed="${S.pres===x.id}"><strong>${x.name}</strong><small>${x.hint}</small></button>`).join("")}</div>
+    <label class="fl" for="nombre">Nombre del postre en su carta</label>
+    <input class="input" id="nombre" value="${esc(S.nombre)}" placeholder="Ej.: Copa de la casa" maxlength="60">
+    <p class="hint">El postre lleva la identidad del establecimiento, no la del proveedor.</p>`;
+  }
+  if(st==="res")h=summaryHTML();
+  const prev=S.step>0?`<button type="button" class="btn ghost" data-nav="-1">← Anterior</button>`:"<span></span>";
+  const nextLabel=S.step===4?"Ver resumen →":"Siguiente →";
+  const next=st!=="res"?`<button type="button" class="btn primary" data-nav="1" ${canGo(S.step+1)?'':'disabled'}>${nextLabel}</button>`:"";
+  if(st!=="res")h+=`<div class="actions">${prev}${next}</div>`;
+  p.innerHTML=h;
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function dessertName(){return S.nombre.trim()||"Postre sin nombre"}
+
+function summaryHTML(){
+  const comps=[S.base,...S.relleno,...S.term].filter(Boolean).map(id=>byId[id]);
+  const pres=presById[S.pres];
+  const rows=comps.map(c=>`<tr><td><span class="dot" style="display:inline-block;vertical-align:-2px;margin-right:8px;background:${c.color}"></span><strong>${c.name}</strong><br><span style="color:var(--ink-2);font-size:12.5px">${FAMS[c.fam].single}</span></td><td>${c.formato}</td><td>${c.cons}<br><span style="color:var(--ink-2);font-size:12.5px">${c.vida}*</span></td><td><span class="ph">[CANTIDAD]</span></td><td><span class="ph">[PRECIO]</span></td></tr>`).join("");
+  const others=PRES.filter(x=>x.id!==S.pres);
+  return `
+  <div class="summary-grid">
+    <div class="summary-visual">${dessertSVG({base:S.base,relleno:S.relleno,term:S.term,pres:S.pres,big:true})}</div>
+    <div>
+      <span class="tag">${pres.name} · ${esc(S.est)}${S.estName?" · "+esc(S.estName):""}</span>
+      <h2 style="font-size:32px;margin-top:4px">${esc(dessertName())}</h2>
+      <p class="lead">Armado con ${comps.length} componentes: ${comps.map(c=>c.name.toLowerCase()).join(", ")}.</p>
+      <div class="actions" style="border:0;margin-top:0;padding-top:0;justify-content:flex-start">
+        <button type="button" class="btn ghost" data-go="1">Editar componentes</button>
+        <button type="button" class="btn ghost" id="btnPrint">Imprimir ficha</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="block">
+    <h3>Ficha de pedido</h3>
+    <p class="note" style="margin-top:0">Lo que el establecimiento le pediría al proveedor para elaborar este postre.</p>
+    <div class="table-scroll" style="margin-top:10px"><table class="order">
+      <thead><tr><th>Componente</th><th>Formato</th><th>Conservación / vida útil</th><th>Cantidad</th><th>Precio</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="3"><strong>Costo estimado por porción</strong></td><td colspan="2"><span class="ph">[COSTO / PORCIÓN]</span></td></tr></tfoot>
+    </table></div>
+    <p class="note">* Formatos, conservación y vida útil orientativos. Precios y cantidades a definir con la empresa.</p>
+  </section>
+
+  <section class="block">
+    <h3>Sugerencias de uso</h3>
+    <div class="sugs">
+      <div class="sug main"><h4>${pres.name} · montaje</h4><ol>${pres.steps(S.base,S.relleno,S.term).map(x=>`<li>${x}</li>`).join("")}</ol></div>
+      ${others.map(o=>`<div class="sug"><h4>También como ${o.name.toLowerCase()}</h4><ol>${o.steps(S.base,S.relleno,S.term).map(x=>`<li>${x}</li>`).join("")}</ol></div>`).join("")}
+    </div>
+    <p class="note">Los mismos componentes estandarizados permiten varios resultados finales: esa es la idea central de la propuesta.</p>
+  </section>
+
+  <section class="block validate" aria-labelledby="valTitle">
+    <h3 id="valTitle">Registro para la validación</h3>
+    <p class="note" style="margin:4px 0 12px">Dos preguntas rápidas antes de guardar la elección.</p>
+    <p style="font-weight:600;font-size:14px;margin:0 0 8px" id="intLbl">¿Qué tan probable es que incorporara un postre así a su carta? (1 = nada, 5 = muy probable)</p>
+    <div class="rating" role="group" aria-labelledby="intLbl">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${n}" aria-pressed="${S.interes===n}">${n}</button>`).join("")}</div>
+    <label class="fl" for="coment">¿Qué componente agregaría o cambiaría? <span style="font-weight:400;color:var(--ink-2)">(opcional)</span></label>
+    <textarea class="input" id="coment" placeholder="Ej.: una base sin TACC, un relleno de limón…">${esc(S.comentario)}</textarea>
+    <div class="actions" style="border:0;padding-top:6px">
+      <button type="button" class="btn ghost" id="btnNew">Armar otro postre</button>
+      <button type="button" class="btn accent" id="btnSave">Registrar elección</button>
+    </div>
+  </section>`;
+}
+function renderPreview(){
+  $("#prevName").textContent=S.nombre.trim()||(S.base?"Postre en armado":"");
+  $("#prevSub").textContent=[S.pres?presById[S.pres].name:"",S.est].filter(Boolean).join(" · ");
+  $("#prevStage").innerHTML=dessertSVG({base:S.base,relleno:S.relleno,term:S.term,pres:S.pres||"vasito"});
+  const items=[S.base,...S.relleno,...S.term].filter(Boolean).map(id=>byId[id]);
+  $("#prevList").innerHTML=items.length?items.map(c=>`<li><span class="dot" style="background:${c.color}"></span><span><span class="fam">${FAMS[c.fam].single}</span>${c.name}</span></li>`).join(""):`<li class="empty">Todavía no elegiste componentes.</li>`;
+}
+function render(){document.getElementById('layout').classList.toggle('full',STEPS[S.step].key==='res');renderStepper();renderPanel();renderPreview();updateTabCount()}
+
+/* ================= EVENTOS ================= */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.go!==undefined){const i=+t.dataset.go;if(canGo(i)){S.step=i;render();scrollTopPanel()}return}
+  if(t.dataset.nav){const i=S.step+ +t.dataset.nav;if(i>=0&&i<STEPS.length&&canGo(i)){S.step=i;render();scrollTopPanel()}return}
+  if(t.dataset.est){S.est=t.dataset.est;render();return}
+  if(t.dataset.pres){S.pres=t.dataset.pres;render();return}
+  if(t.dataset.rate){S.interes=+t.dataset.rate;document.querySelectorAll("[data-rate]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.rate===S.interes));return}
+  if(t.dataset.pick){
+    const c=byId[t.dataset.pick];
+    if(c.fam==="base")S.base=S.base===c.id?"":c.id;
+    else{
+      const arr=S[c.fam];const k=arr.indexOf(c.id);
+      if(k>=0)arr.splice(k,1);
+      else{if(arr.length>=2){arr.shift();toast("Máximo 2: se reemplazó la primera elección")}arr.push(c.id)}
+    }
+    const y=window.scrollY;render();window.scrollTo(0,y);return;
+  }
+  if(t.id==="btnPrint"){window.print();return}
+  if(t.id==="btnNew"){resetState();return}
+  if(t.id==="btnSave"){saveCurrent();return}
+  if(t.id==="tab-armar"||t.id==="tab-res"){showTab(t.id==="tab-res"?"res":"armar");return}
+  if(t.id==="btnCsv"){exportCSV();return}
+  if(t.id==="btnClear"){
+    if(t.dataset.confirm){saveRecords([]);renderResults();toast("Registros borrados");return}
+    t.dataset.confirm="1";t.textContent="Confirmar borrado";t.classList.add("accent");
+    setTimeout(()=>{if(t.isConnected){delete t.dataset.confirm;t.textContent="Borrar registros";t.classList.remove("accent")}},4000);return;
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="estName")S.estName=e.target.value;
+  if(e.target.id==="nombre"){S.nombre=e.target.value;renderPreview()}
+  if(e.target.id==="coment")S.comentario=e.target.value;
+});
+function scrollTopPanel(){const p=$("#stepper");if(p.getBoundingClientRect().top<0)p.scrollIntoView({behavior:"smooth",block:"start"})}
+function resetState(){Object.assign(S,{step:0,est:"",estName:"",base:"",relleno:[],term:[],pres:"",nombre:"",interes:0,comentario:""});render();window.scrollTo({top:0,behavior:"smooth"})}
+function saveCurrent(){
+  if(!S.interes){toast("Indicá el nivel de interés (1 a 5)");return}
+  const recs=loadRecords();
+  recs.push({id:Date.now(),fecha:new Date().toISOString(),tipo:S.est,establecimiento:S.estName.trim(),postre:dessertName(),presentacion:S.pres,base:S.base,rellenos:S.relleno.slice(),terminaciones:S.term.slice(),interes:S.interes,comentario:S.comentario.trim()});
+  saveRecords(recs);
+  const r=recs[recs.length-1],nm=id=>id?byId[id].name:"";
+  enviarPiloto({tipo_registro:"postre",fecha:r.fecha,tipo_establecimiento:r.tipo,establecimiento:r.establecimiento,postre:r.postre,presentacion:presById[r.presentacion].name,base:nm(r.base),relleno_1:nm(r.rellenos[0]),relleno_2:nm(r.rellenos[1]),terminacion_1:nm(r.terminaciones[0]),terminacion_2:nm(r.terminaciones[1]),interes_1a5:r.interes,comentario:r.comentario});
+  toast("Elección registrada ("+recs.length+" en total)");
+  setTimeout(resetState,900);
+}
+let toastT;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2400)}
+
+/* ================= RESULTADOS ================= */
+function showTab(which){
+  const res=which==="res";
+  $("#view-armar").hidden=res;$("#view-res").hidden=!res;
+  $("#tab-armar").setAttribute("aria-selected",!res);$("#tab-res").setAttribute("aria-selected",res);
+  if(res)renderResults();window.scrollTo(0,0);
+}
+function updateTabCount(){const n=loadRecords().length;$("#tabCount").textContent=n?`(${n})`:""}
+function renderResults(){
+  const recs=loadRecords();updateTabCount();
+  const count={};C.forEach(c=>count[c.id]=0);
+  recs.forEach(r=>[r.base,...r.rellenos,...r.terminaciones].forEach(id=>{if(id in count)count[id]++}));
+  const avg=recs.length?(recs.reduce((a,r)=>a+(r.interes||0),0)/recs.length).toFixed(1):"–";
+  const top=recs.length?C.slice().sort((a,b)=>count[b.id]-count[a.id])[0]:null;
+  const presCount={};recs.forEach(r=>presCount[r.presentacion]=(presCount[r.presentacion]||0)+1);
+  const topPres=Object.keys(presCount).sort((a,b)=>presCount[b]-presCount[a])[0];
+  $("#kpis").innerHTML=`
+    <div class="kpi"><div class="v">${recs.length}</div><div class="l">Postres registrados</div></div>
+    <div class="kpi"><div class="v">${avg}${recs.length?'<span style="font-size:16px;color:var(--ink-2)"> / 5</span>':''}</div><div class="l">Interés promedio en incorporarlo</div></div>
+    <div class="kpi"><div class="v" style="font-size:20px;padding-top:8px">${top&&count[top.id]?top.name:"–"}</div><div class="l">Componente más elegido</div></div>
+    <div class="kpi"><div class="v" style="font-size:20px;padding-top:8px">${topPres?presById[topPres].name:"–"}</div><div class="l">Presentación más elegida</div></div>`;
+  $("#famBars").innerHTML=Object.keys(FAMS).map(f=>{
+    const list=C.filter(c=>c.fam===f).sort((a,b)=>count[b.id]-count[a.id]);
+    const max=Math.max(1,...list.map(c=>count[c.id]));
+    return `<div class="panel"><h2 style="font-size:20px">${FAMS[f].label}</h2><ul class="bars">${list.map(c=>`<li><span>${c.name}</span><span class="c">${count[c.id]}</span><span class="bar"><i style="width:${count[c.id]/max*100}%;background:${f==="term"?"var(--accent)":f==="relleno"?"var(--caramel)":"var(--ink)"}"></i></span></li>`).join("")}</ul></div>`;
+  }).join("");
+  $("#recTable").innerHTML=recs.length?`<thead><tr><th>Fecha</th><th>Tipo</th><th>Postre</th><th>Presentación</th><th>Componentes</th><th>Interés</th><th>Comentario</th></tr></thead><tbody>${recs.slice().reverse().map(r=>`<tr><td>${new Date(r.fecha).toLocaleString("es-UY",{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(r.tipo)}${r.establecimiento?"<br><span style='color:var(--ink-2);font-size:12.5px'>"+esc(r.establecimiento)+"</span>":""}</td><td>${esc(r.postre)}</td><td>${presById[r.presentacion]?.name||""}</td><td>${[r.base,...r.rellenos,...r.terminaciones].map(id=>byId[id]?.name).filter(Boolean).join(" + ")}</td><td>${r.interes}</td><td>${esc(r.comentario)}</td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="empty">Aún no hay registros. Armá un postre y presioná “Registrar elección”.</td></tr></tbody>`;
+  $("#storageNote").textContent=storageOK?"Este panel muestra los registros hechos en este navegador. Cada registro también se envía a la base de datos del piloto.":"Este navegador no permite guardar datos: los registros se pierden al cerrar la página. Exportá el CSV antes de salir.";
+}
+function exportCSV(){
+  const recs=loadRecords();if(!recs.length){toast("No hay registros para exportar");return}
+  const head=["fecha","tipo_establecimiento","establecimiento","postre","presentacion","base","relleno_1","relleno_2","terminacion_1","terminacion_2","interes_1a5","comentario"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const n=id=>id?byId[id].name:"";
+  const lines=[head.join(";")].concat(recs.map(r=>[r.fecha,r.tipo,r.establecimiento,r.postre,presById[r.presentacion]?.name,n(r.base),n(r.rellenos[0]),n(r.rellenos[1]),n(r.terminaciones[0]),n(r.terminaciones[1]),r.interes,r.comentario].map(q).join(";")));
+  const blob=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="componentes_validacion.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+
+render();
+</script>
+</body>
+</html>
